@@ -1,56 +1,127 @@
-import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
 import { useEffect } from 'react';
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
 import 'react-native-reanimated';
+import { initializeDatabase } from '../src/db/client';
+import { recurringService } from '../src/features/recurring/recurringService';
+import { useSettingsStore } from '../src/features/settings/settingsStore';
+import { BiometricGate } from '../src/components/BiometricGate';
+import { useAppTheme } from '../src/theme/useAppTheme';
 
-import { useColorScheme } from '@/components/useColorScheme';
-
-export {
-  // Catch any errors thrown by the Layout component.
-  ErrorBoundary,
-} from 'expo-router';
+export { ErrorBoundary } from 'expo-router';
 
 export const unstable_settings = {
-  // Ensure that reloading on `/modal` keeps a back button present.
   initialRouteName: '(tabs)',
 };
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
+// Prevent splash screen auto-hiding until ready
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  const [loaded, error] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
-
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
-  useEffect(() => {
-    if (error) throw error;
-  }, [error]);
+  const loadSettings = useSettingsStore(s => s.loadSettings);
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
+    try {
+      // 1. Initialize SQLite tables, WAL mode, default categories
+      initializeDatabase();
+      // 2. Process due recurring rules
+      recurringService.processDueRules();
+      // 3. Load user settings
+      loadSettings();
+    } catch (err) {
+      console.error('Initialization error:', err);
+    } finally {
+      SplashScreen.hideAsync().catch(() => {});
     }
-  }, [loaded]);
+  }, [loadSettings]);
 
-  if (!loaded) {
-    return null;
-  }
-
-  return <RootLayoutNav />;
+  return (
+    <BiometricGate>
+      <RootLayoutNav />
+    </BiometricGate>
+  );
 }
 
 function RootLayoutNav() {
-  const colorScheme = useColorScheme();
+  const { colors } = useAppTheme();
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal' }} />
-      </Stack>
-    </ThemeProvider>
+    <Stack
+      screenOptions={{
+        headerStyle: {
+          backgroundColor: colors.card,
+        },
+        headerTintColor: colors.text,
+        headerTitleStyle: {
+          fontWeight: '700',
+        },
+        contentStyle: {
+          backgroundColor: colors.background,
+        },
+      }}
+    >
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen
+        name="account/modal"
+        options={{
+          presentation: 'modal',
+          title: 'Account',
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="account/[id]"
+        options={{
+          title: 'Account Details',
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="transaction/modal"
+        options={{
+          presentation: 'modal',
+          title: 'Transaction',
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="transaction/[id]"
+        options={{
+          title: 'Transaction Details',
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="budget/modal"
+        options={{
+          presentation: 'modal',
+          title: 'Category Budget',
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="goal/modal"
+        options={{
+          presentation: 'modal',
+          title: 'Savings Goal',
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="recurring/index"
+        options={{
+          title: 'Recurring Rules',
+          headerShown: true,
+        }}
+      />
+      <Stack.Screen
+        name="recurring/modal"
+        options={{
+          presentation: 'modal',
+          title: 'New Recurring Rule',
+          headerShown: true,
+        }}
+      />
+    </Stack>
   );
 }

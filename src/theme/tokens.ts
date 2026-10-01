@@ -1,0 +1,227 @@
+export interface ProviderPreset {
+  id: string;
+  name: string;
+  type: 'mobile_wallet' | 'bank' | 'cash' | 'other';
+  color: string;
+  icon: string;
+  badgeBg: string;
+  badgeText: string;
+}
+
+export const PROVIDER_PRESETS: Record<string, ProviderPreset> = {
+  easypaisa: {
+    id: 'easypaisa',
+    name: 'Easypaisa',
+    type: 'mobile_wallet',
+    color: '#00A551',
+    icon: 'cellphone',
+    badgeBg: '#E6F8EE',
+    badgeText: '#006B34',
+  },
+  jazzcash: {
+    id: 'jazzcash',
+    name: 'JazzCash',
+    type: 'mobile_wallet',
+    color: '#D91E28',
+    icon: 'cellphone',
+    badgeBg: '#FDE8E9',
+    badgeText: '#9A131A',
+  },
+  sadapay: {
+    id: 'sadapay',
+    name: 'SadaPay',
+    type: 'mobile_wallet',
+    color: '#FF5A5F',
+    icon: 'credit-card',
+    badgeBg: '#FFF0F1',
+    badgeText: '#B8282C',
+  },
+  nayapay: {
+    id: 'nayapay',
+    name: 'NayaPay',
+    type: 'mobile_wallet',
+    color: '#F36F21',
+    icon: 'credit-card',
+    badgeBg: '#FEF1E9',
+    badgeText: '#B3480B',
+  },
+  hbl: {
+    id: 'hbl',
+    name: 'Habib Bank Ltd (HBL)',
+    type: 'bank',
+    color: '#008272',
+    icon: 'bank',
+    badgeBg: '#E6F4F2',
+    badgeText: '#00554B',
+  },
+  meezan: {
+    id: 'meezan',
+    name: 'Meezan Bank',
+    type: 'bank',
+    color: '#4A154B',
+    icon: 'bank',
+    badgeBg: '#F3EAF3',
+    badgeText: '#320E33',
+  },
+  ubl: {
+    id: 'ubl',
+    name: 'United Bank Ltd (UBL)',
+    type: 'bank',
+    color: '#005BAC',
+    icon: 'bank',
+    badgeBg: '#E6EFF7',
+    badgeText: '#003C72',
+  },
+  allied: {
+    id: 'allied',
+    name: 'Allied Bank',
+    type: 'bank',
+    color: '#ED1C24',
+    icon: 'bank',
+    badgeBg: '#FDE8E9',
+    badgeText: '#A81318',
+  },
+  cash: {
+    id: 'cash',
+    name: 'Cash in Hand',
+    type: 'cash',
+    color: '#10B981',
+    icon: 'cash',
+    badgeBg: '#E8FBF4',
+    badgeText: '#065F46',
+  },
+  custom: {
+    id: 'custom',
+    name: 'Custom Account',
+    type: 'other',
+    color: '#6366F1',
+    icon: 'wallet',
+    badgeBg: '#EEF2FF',
+    badgeText: '#3730A3',
+  },
+};
+
+export const DEFAULT_CATEGORIES = [
+  { id: 'cat-salary', name: 'Salary', type: 'income', icon: 'cash-plus', color: '#10B981' },
+  { id: 'cat-freelance', name: 'Freelance', type: 'income', icon: 'laptop', color: '#3B82F6' },
+  {
+    id: 'cat-upwork',
+    name: 'Upwork Withdrawal',
+    type: 'income',
+    icon: 'briefcase',
+    color: '#14B8A6',
+  },
+  {
+    id: 'cat-investment',
+    name: 'Investment / Profits',
+    type: 'income',
+    icon: 'trending-up',
+    color: '#8B5CF6',
+  },
+  {
+    id: 'cat-income-other',
+    name: 'Other Income',
+    type: 'income',
+    icon: 'plus-circle',
+    color: '#6B7280',
+  },
+
+  {
+    id: 'cat-food',
+    name: 'Food & Dining',
+    type: 'expense',
+    icon: 'food-fork-drink',
+    color: '#EF4444',
+  },
+  {
+    id: 'cat-transport',
+    name: 'Transport & Fuel',
+    type: 'expense',
+    icon: 'gas-station',
+    color: '#F97316',
+  },
+  { id: 'cat-bills', name: 'Bills & Utilities', type: 'expense', icon: 'flash', color: '#F59E0B' },
+  { id: 'cat-rent', name: 'Rent & Housing', type: 'expense', icon: 'home', color: '#8B5CF6' },
+  {
+    id: 'cat-shopping',
+    name: 'Shopping & Groceries',
+    type: 'expense',
+    icon: 'cart',
+    color: '#EC4899',
+  },
+  {
+    id: 'cat-savings',
+    name: 'Savings & Gold',
+    type: 'expense',
+    icon: 'piggy-bank',
+    color: '#06B6D4',
+  },
+  {
+    id: 'cat-health',
+    name: 'Health & Medical',
+    type: 'expense',
+    icon: 'medical-bag',
+    color: '#E11D48',
+  },
+  {
+    id: 'cat-education',
+    name: 'Education & Courses',
+    type: 'expense',
+    icon: 'school',
+    color: '#3B82F6',
+  },
+  {
+    id: 'cat-entertainment',
+    name: 'Entertainment & Trips',
+    type: 'expense',
+    icon: 'movie',
+    color: '#A855F7',
+  },
+  {
+    id: 'cat-fees',
+    name: 'Bank & Transfer Fees',
+    type: 'expense',
+    icon: 'bank-transfer-out',
+    color: '#64748B',
+  },
+  {
+    id: 'cat-expense-other',
+    name: 'Other Expense',
+    type: 'expense',
+    icon: 'dots-horizontal',
+    color: '#94A3B8',
+  },
+] as const;
+
+export const THEME_COLORS = {
+  light: {
+    background: '#F8FAFC',
+    card: '#FFFFFF',
+    text: '#0F172A',
+    textMuted: '#64748B',
+    border: '#E2E8F0',
+    primary: '#0F766E', // Pakistan Emerald Teal
+    primaryHover: '#0D645D',
+    accent: '#06B6D4',
+    income: '#10B981',
+    expense: '#EF4444',
+    transfer: '#3B82F6',
+    warning: '#F59E0B',
+    inputBg: '#F1F5F9',
+  },
+  dark: {
+    background: '#090D16',
+    card: '#131B2E',
+    text: '#F8FAFC',
+    textMuted: '#94A3B8',
+    border: '#1E293B',
+    primary: '#14B8A6',
+    primaryHover: '#0D9488',
+    accent: '#22D3EE',
+    income: '#34D399',
+    expense: '#F87171',
+    transfer: '#60A5FA',
+    warning: '#FBBF24',
+    inputBg: '#1A2338',
+  },
+};
