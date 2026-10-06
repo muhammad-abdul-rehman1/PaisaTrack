@@ -39,7 +39,19 @@ export const transactionService = {
   })[] {
     let query = `
       SELECT 
-        t.*,
+        t.id,
+        t.type,
+        t.amount,
+        t.account_id as accountId,
+        t.to_account_id as toAccountId,
+        t.category_id as categoryId,
+        t.fee,
+        t.note,
+        t.date,
+        t.tags,
+        t.recurring_rule_id as recurringRuleId,
+        t.transfer_parent_id as transferParentId,
+        t.created_at as createdAt,
         a.name as accountName,
         ta.name as toAccountName,
         c.name as categoryName,
@@ -103,7 +115,19 @@ export const transactionService = {
     | null {
     const query = `
       SELECT 
-        t.*,
+        t.id,
+        t.type,
+        t.amount,
+        t.account_id as accountId,
+        t.to_account_id as toAccountId,
+        t.category_id as categoryId,
+        t.fee,
+        t.note,
+        t.date,
+        t.tags,
+        t.recurring_rule_id as recurringRuleId,
+        t.transfer_parent_id as transferParentId,
+        t.created_at as createdAt,
         a.name as accountName,
         ta.name as toAccountName,
         c.name as categoryName,
@@ -221,41 +245,45 @@ export const transactionService = {
       const now = Date.now();
 
       // If this transaction has associated fee transactions, revert and delete them
-      const childFees = expoDb.getAllSync<Transaction>(
+      const childFees = expoDb.getAllSync<any>(
         'SELECT * FROM transactions WHERE transfer_parent_id = ?',
         [id],
       );
 
       for (const childFee of childFees) {
+        const feeAccId = childFee.accountId || childFee.account_id;
         expoDb.runSync(
           'UPDATE accounts SET current_balance = current_balance + ?, updated_at = ? WHERE id = ?',
-          [childFee.amount, now, childFee.accountId],
+          [childFee.amount, now, feeAccId],
         );
         expoDb.runSync('DELETE FROM transactions WHERE id = ?', [childFee.id]);
       }
+
+      const accId = existing.accountId || (existing as any).account_id;
+      const toAccId = existing.toAccountId || (existing as any).to_account_id;
 
       // Revert account balances
       if (existing.type === 'income') {
         expoDb.runSync(
           'UPDATE accounts SET current_balance = current_balance - ?, updated_at = ? WHERE id = ?',
-          [existing.amount, now, existing.accountId],
+          [existing.amount, now, accId],
         );
       } else if (existing.type === 'expense') {
         expoDb.runSync(
           'UPDATE accounts SET current_balance = current_balance + ?, updated_at = ? WHERE id = ?',
-          [existing.amount, now, existing.accountId],
+          [existing.amount, now, accId],
         );
       } else if (existing.type === 'transfer') {
         // Revert source
         expoDb.runSync(
           'UPDATE accounts SET current_balance = current_balance + ?, updated_at = ? WHERE id = ?',
-          [existing.amount, now, existing.accountId],
+          [existing.amount, now, accId],
         );
         // Revert destination
-        if (existing.toAccountId) {
+        if (toAccId) {
           expoDb.runSync(
             'UPDATE accounts SET current_balance = current_balance - ?, updated_at = ? WHERE id = ?',
-            [existing.amount, now, existing.toAccountId],
+            [existing.amount, now, toAccId],
           );
         }
       }

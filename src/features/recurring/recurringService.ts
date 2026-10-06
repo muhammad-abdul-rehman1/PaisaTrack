@@ -13,7 +13,18 @@ export const recurringService = {
   getAll(): RecurringRuleWithDetails[] {
     const query = `
       SELECT 
-        r.*,
+        r.id,
+        r.type,
+        r.amount,
+        r.account_id as accountId,
+        r.to_account_id as toAccountId,
+        r.category_id as categoryId,
+        r.frequency,
+        r.next_run_date as nextRunDate,
+        r.last_run_date as lastRunDate,
+        r.is_active as isActive,
+        r.note,
+        r.created_at as createdAt,
         a.name as accountName,
         c.name as categoryName,
         c.color as categoryColor
@@ -72,7 +83,20 @@ export const recurringService = {
   processDueRules(): number {
     const now = Date.now();
     const dueRules = expoDb.getAllSync<RecurringRule>(
-      'SELECT * FROM recurring_rules WHERE is_active = 1 AND next_run_date <= ?',
+      `SELECT 
+        id,
+        type,
+        amount,
+        account_id as accountId,
+        to_account_id as toAccountId,
+        category_id as categoryId,
+        frequency,
+        next_run_date as nextRunDate,
+        last_run_date as lastRunDate,
+        is_active as isActive,
+        note,
+        created_at as createdAt
+       FROM recurring_rules WHERE is_active = 1 AND next_run_date <= ?`,
       [now],
     );
 

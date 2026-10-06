@@ -21,17 +21,34 @@ export interface UpdateAccountParams {
   isArchived?: number;
 }
 
+function mapAccountRow(row: any): Account {
+  return {
+    id: row.id,
+    name: row.name,
+    type: row.type,
+    provider: row.provider,
+    openingBalance: Number(row.openingBalance ?? row.opening_balance ?? 0),
+    currentBalance: Number(row.currentBalance ?? row.current_balance ?? 0),
+    color: row.color,
+    icon: row.icon,
+    isArchived: Number(row.isArchived ?? row.is_archived ?? 0),
+    createdAt: Number(row.createdAt ?? row.created_at ?? 0),
+    updatedAt: Number(row.updatedAt ?? row.updated_at ?? 0),
+  };
+}
+
 export const accountService = {
   getAll(includeArchived = false): Account[] {
     const query = includeArchived
       ? 'SELECT * FROM accounts ORDER BY created_at ASC'
       : 'SELECT * FROM accounts WHERE is_archived = 0 ORDER BY created_at ASC';
-    return expoDb.getAllSync<Account>(query);
+    const rows = expoDb.getAllSync<any>(query);
+    return rows.map(mapAccountRow);
   },
 
   getById(id: string): Account | null {
-    const res = expoDb.getAllSync<Account>('SELECT * FROM accounts WHERE id = ?', [id]);
-    return res[0] || null;
+    const res = expoDb.getAllSync<any>('SELECT * FROM accounts WHERE id = ?', [id]);
+    return res[0] ? mapAccountRow(res[0]) : null;
   },
 
   create(params: CreateAccountParams): string {

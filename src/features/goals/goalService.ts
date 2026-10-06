@@ -9,21 +9,58 @@ export interface GoalWithProgress extends Goal {
 
 export const goalService = {
   getAll(): GoalWithProgress[] {
-    const raw = expoDb.getAllSync<Goal>(
-      'SELECT * FROM goals ORDER BY is_completed ASC, target_date ASC',
+    const raw = expoDb.getAllSync<any>(
+      `SELECT 
+        id,
+        name,
+        target_amount as targetAmount,
+        current_amount as currentAmount,
+        target_date as targetDate,
+        color,
+        icon,
+        is_completed as isCompleted,
+        created_at as createdAt
+       FROM goals ORDER BY is_completed ASC, target_date ASC`,
     );
     return raw.map(g => ({
       ...g,
-      progress: calculateGoalProgress(g.currentAmount, g.targetAmount, g.targetDate),
+      targetAmount: Number(g.targetAmount || 0),
+      currentAmount: Number(g.currentAmount || 0),
+      targetDate: Number(g.targetDate || 0),
+      progress: calculateGoalProgress(
+        Number(g.currentAmount || 0),
+        Number(g.targetAmount || 0),
+        Number(g.targetDate || 0)
+      ),
     }));
   },
 
   getById(id: string): GoalWithProgress | null {
-    const raw = expoDb.getAllSync<Goal>('SELECT * FROM goals WHERE id = ?', [id]);
+    const raw = expoDb.getAllSync<any>(
+      `SELECT 
+        id,
+        name,
+        target_amount as targetAmount,
+        current_amount as currentAmount,
+        target_date as targetDate,
+        color,
+        icon,
+        is_completed as isCompleted,
+        created_at as createdAt
+       FROM goals WHERE id = ?`,
+      [id],
+    );
     if (!raw[0]) return null;
+    const g = raw[0];
+    const targetAmount = Number(g.targetAmount || 0);
+    const currentAmount = Number(g.currentAmount || 0);
+    const targetDate = Number(g.targetDate || 0);
     return {
-      ...raw[0],
-      progress: calculateGoalProgress(raw[0].currentAmount, raw[0].targetAmount, raw[0].targetDate),
+      ...g,
+      targetAmount,
+      currentAmount,
+      targetDate,
+      progress: calculateGoalProgress(currentAmount, targetAmount, targetDate),
     };
   },
 

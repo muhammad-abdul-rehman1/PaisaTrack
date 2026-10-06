@@ -54,8 +54,9 @@ export function formatPaisa(paisa: number, options: FormatPaisaOptions = {}): st
     return symbol ? `${symbol} ••••••` : '••••••';
   }
 
-  const isNegative = paisa < 0;
-  const absPaisa = Math.abs(paisa);
+  const safePaisa = (typeof paisa === 'number' && Number.isFinite(paisa)) ? paisa : 0;
+  const isNegative = safePaisa < 0;
+  const absPaisa = Math.abs(safePaisa);
   const pkrValue = absPaisa / PAISA_PER_PKR;
 
   // Determine whether to display decimal places
