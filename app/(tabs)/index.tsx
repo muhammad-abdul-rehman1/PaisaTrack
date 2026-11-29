@@ -30,6 +30,7 @@ export default function DashboardScreen() {
   const [netWorthPaisa, setNetWorthPaisa] = useState(0);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [recentTransactions, setRecentTransactions] = useState<EnrichedTransaction[]>([]);
+  const [totalTransactions, setTotalTransactions] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
 
   const loadData = useCallback(() => {
@@ -40,10 +41,12 @@ export default function DashboardScreen() {
         limit: 15,
         search: searchQuery,
       });
+      const total = transactionService.count({ search: searchQuery });
 
       setAccounts(activeAccounts);
       setNetWorthPaisa(nw);
       setRecentTransactions(txns);
+      setTotalTransactions(total);
     } catch (err) {
       console.error('Failed to load dashboard data:', err);
     } finally {
@@ -175,10 +178,27 @@ export default function DashboardScreen() {
       {/* Recent Transactions Section */}
       <View style={[styles.sectionHeaderRow, { marginTop: 24 }]}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>Recent Activity</Text>
-        {recentTransactions.length > 0 ? (
-          <Text style={[styles.countBadge, { color: colors.textMuted }]}>
-            {recentTransactions.length} records
-          </Text>
+        {totalTransactions > 0 ? (
+          <View style={styles.sectionHeaderRight}>
+            <Text style={[styles.countBadge, { color: colors.textMuted }]}>
+              {recentTransactions.length} of {totalTransactions}
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                hapticFeedback.light();
+                router.push({
+                  pathname: '/transactions',
+                  params: searchQuery ? { search: searchQuery } : {},
+                } as any);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="View all transactions"
+              style={styles.viewAllButton}
+            >
+              <Text style={[styles.seeAllText, { color: colors.primary }]}>View All</Text>
+              <MaterialCommunityIcons name="chevron-right" size={18} color={colors.primary} />
+            </TouchableOpacity>
+          </View>
         ) : null}
       </View>
 
@@ -283,6 +303,15 @@ const styles = StyleSheet.create({
   seeAllText: {
     fontSize: 13,
     fontWeight: '600',
+  },
+  sectionHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  viewAllButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 10,
   },
   countBadge: {
     fontSize: 12,

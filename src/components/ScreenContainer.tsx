@@ -24,10 +24,7 @@ export const ScreenContainer: React.FC<ScreenContainerProps> = ({
       edges={['top']}
       style={[styles.container, { backgroundColor: colors.background }, style]}
     >
-      <StatusBar
-        barStyle={isDark ? 'light-content' : 'dark-content'}
-        backgroundColor={colors.background}
-      />
+      <StatusBar barStyle={isDark ? 'light-content' : 'dark-content'} />
       {scrollable ? (
         <ScrollView
           style={styles.flex}

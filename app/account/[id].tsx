@@ -37,6 +37,7 @@ export default function AccountDetailScreen() {
 
   const [account, setAccount] = useState<Account | null>(null);
   const [transactions, setTransactions] = useState<EnrichedTransaction[]>([]);
+  const [totalTransactions, setTotalTransactions] = useState(0);
   const [chartPoints, setChartPoints] = useState<ChartDataPoint[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -53,6 +54,7 @@ export default function AccountDetailScreen() {
         limit: 50,
       });
       setTransactions(txns);
+      setTotalTransactions(transactionService.count({ accountId: id }));
 
       const points = analyticsService.getNetWorthOverTime('1M', id);
       setChartPoints(points);
@@ -247,9 +249,28 @@ export default function AccountDetailScreen() {
       {/* Transaction History for this Account */}
       <View style={styles.historyHeader}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>Account History</Text>
-        <Text style={[styles.countBadge, { color: colors.textMuted }]}>
-          {transactions.length} records
-        </Text>
+        {totalTransactions > 0 ? (
+          <View style={styles.historyHeaderRight}>
+            <Text style={[styles.countBadge, { color: colors.textMuted }]}>
+              {transactions.length} of {totalTransactions}
+            </Text>
+            <TouchableOpacity
+              onPress={() => {
+                hapticFeedback.light();
+                router.push({
+                  pathname: '/transactions',
+                  params: { accountId: account.id },
+                } as any);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="View all account transactions"
+              style={styles.viewAllButton}
+            >
+              <Text style={[styles.viewAllText, { color: colors.primary }]}>View All</Text>
+              <MaterialCommunityIcons name="chevron-right" size={18} color={colors.primary} />
+            </TouchableOpacity>
+          </View>
+        ) : null}
       </View>
 
       {transactions.length === 0 ? (
@@ -367,5 +388,18 @@ const styles = StyleSheet.create({
   },
   countBadge: {
     fontSize: 12,
+  },
+  historyHeaderRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  viewAllButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginLeft: 10,
+  },
+  viewAllText: {
+    fontSize: 13,
+    fontWeight: '600',
   },
 });

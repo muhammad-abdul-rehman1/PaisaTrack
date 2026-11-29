@@ -10,6 +10,46 @@ export function generateUUID(): string {
   });
 }
 
+export interface TransactionFilters {
+  accountId?: string;
+  categoryId?: string;
+  type?: string;
+  limit?: number;
+  offset?: number;
+  search?: string;
+}
+
+function buildFilterClause(filter?: TransactionFilters): {
+  where: string;
+  params: (string | number)[];
+} {
+  let where = '';
+  const params: (string | number)[] = [];
+
+  if (filter?.accountId) {
+    where += ` AND (t.account_id = ? OR t.to_account_id = ?)`;
+    params.push(filter.accountId, filter.accountId);
+  }
+
+  if (filter?.categoryId) {
+    where += ` AND t.category_id = ?`;
+    params.push(filter.categoryId);
+  }
+
+  if (filter?.type) {
+    where += ` AND t.type = ?`;
+    params.push(filter.type);
+  }
+
+  if (filter?.search && filter.search.trim()) {
+    where += ` AND (t.note LIKE ? OR c.name LIKE ? OR a.name LIKE ?)`;
+    const term = `%${filter.search.trim()}%`;
+    params.push(term, term, term);
+  }
+
+  return { where, params };
+}
+
 export interface CreateTransactionParams {
   type: 'income' | 'expense' | 'transfer';
   amount: number; // in paisas
@@ -24,13 +64,7 @@ export interface CreateTransactionParams {
 }
 
 export const transactionService = {
-  getAll(filter?: {
-    accountId?: string;
-    categoryId?: string;
-    type?: string;
-    limit?: number;
-    search?: string;
-  }): (Transaction & {
+  getAll(filter?: TransactionFilters): (Transaction & {
     accountName: string;
     toAccountName?: string;
     categoryName: string;
@@ -63,34 +97,18 @@ export const transactionService = {
       JOIN categories c ON t.category_id = c.id
       WHERE 1=1
     `;
-    const params: (string | number)[] = [];
-
-    if (filter?.accountId) {
-      query += ` AND (t.account_id = ? OR t.to_account_id = ?)`;
-      params.push(filter.accountId, filter.accountId);
-    }
-
-    if (filter?.categoryId) {
-      query += ` AND t.category_id = ?`;
-      params.push(filter.categoryId);
-    }
-
-    if (filter?.type) {
-      query += ` AND t.type = ?`;
-      params.push(filter.type);
-    }
-
-    if (filter?.search && filter.search.trim()) {
-      query += ` AND (t.note LIKE ? OR c.name LIKE ? OR a.name LIKE ?)`;
-      const term = `%${filter.search.trim()}%`;
-      params.push(term, term, term);
-    }
-
+    const { where, params } = buildFilterClause(filter);
+    query += where;
     query += ` ORDER BY t.date DESC, t.created_at DESC`;
 
     if (filter?.limit) {
       query += ` LIMIT ?`;
       params.push(filter.limit);
+
+      if (filter?.offset) {
+        query += ` OFFSET ?`;
+        params.push(filter.offset);
+      }
     }
 
     return expoDb.getAllSync(query, params) as (Transaction & {
@@ -100,6 +118,20 @@ export const transactionService = {
       categoryColor: string;
       categoryIcon: string;
     })[];
+  },
+
+  count(filter?: TransactionFilters): number {
+    const { where, params } = buildFilterClause(filter);
+    const query = `
+      SELECT COUNT(*) as total
+      FROM transactions t
+      JOIN accounts a ON t.account_id = a.id
+      JOIN categories c ON t.category_id = c.id
+      WHERE 1=1
+      ${where}
+    `;
+    const result = expoDb.getAllSync<{ total: number }>(query, params);
+    return result[0]?.total ?? 0;
   },
 
   getById(

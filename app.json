@@ -1,4 +1,4 @@
-{
+﻿{
   "expo": {
     "name": "PaisaTrack",
     "slug": "PaisaTrack",
@@ -22,7 +22,7 @@
     },
     "web": {
       "bundler": "metro",
-      "output": "static",
+      "output": "single",
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
@@ -32,7 +32,12 @@
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "imageWidth": 220,
+          "backgroundColor": "#0F766E",
+          "dark": {
+            "image": "./assets/images/splash-icon.png",
+            "backgroundColor": "#090D16"
+          }
         }
       ],
       "expo-sqlite",
@@ -41,6 +46,12 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "d6e02a2d-bbe4-457f-b4c9-7893c59ad5fc"
+      }
     }
   }
 }

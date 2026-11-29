@@ -31,7 +31,7 @@ export default function TabLayout() {
         options={{
           title: 'Dashboard',
           tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="view-dashboard-outline" size={size} color={color} />
+            <MaterialCommunityIcons name="view-dashboard-outline" size={size} color={color as string} />
           ),
         }}
       />
@@ -40,7 +40,7 @@ export default function TabLayout() {
         options={{
           title: 'Accounts',
           tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="bank-outline" size={size} color={color} />
+            <MaterialCommunityIcons name="bank-outline" size={size} color={color as string} />
           ),
         }}
       />
@@ -49,7 +49,7 @@ export default function TabLayout() {
         options={{
           title: 'Analytics',
           tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="chart-box-outline" size={size} color={color} />
+            <MaterialCommunityIcons name="chart-box-outline" size={size} color={color as string} />
           ),
         }}
       />
@@ -58,7 +58,7 @@ export default function TabLayout() {
         options={{
           title: 'Budgets',
           tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="piggy-bank-outline" size={size} color={color} />
+            <MaterialCommunityIcons name="piggy-bank-outline" size={size} color={color as string} />
           ),
         }}
       />
@@ -67,7 +67,7 @@ export default function TabLayout() {
         options={{
           title: 'Settings',
           tabBarIcon: ({ color, size }) => (
-            <MaterialCommunityIcons name="cog-outline" size={size} color={color} />
+            <MaterialCommunityIcons name="cog-outline" size={size} color={color as string} />
           ),
         }}
       />

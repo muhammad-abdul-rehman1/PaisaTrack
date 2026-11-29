@@ -7,7 +7,10 @@ import { useAppTheme } from '../theme/useAppTheme';
 import { Button } from './Button';
 import { hapticFeedback } from '../lib/haptics';
 
-export const BiometricGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const BiometricGate: React.FC<{ children: React.ReactNode; active?: boolean }> = ({
+  children,
+  active = true,
+}) => {
   const { colors } = useAppTheme();
   const { biometricsEnabled, isUnlocked, setUnlocked, isInitialized } = useSettingsStore();
 
@@ -22,10 +25,10 @@ export const BiometricGate: React.FC<{ children: React.ReactNode }> = ({ childre
   }, [setUnlocked]);
 
   useEffect(() => {
-    if (isInitialized && biometricsEnabled && !isUnlocked) {
+    if (active && isInitialized && biometricsEnabled && !isUnlocked) {
       handleUnlock();
     }
-  }, [isInitialized, biometricsEnabled, isUnlocked, handleUnlock]);
+  }, [active, isInitialized, biometricsEnabled, isUnlocked, handleUnlock]);
 
   // If biometrics not enabled or already unlocked, render app
   if (!biometricsEnabled || isUnlocked) {
