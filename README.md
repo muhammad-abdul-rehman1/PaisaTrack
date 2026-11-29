@@ -1,4 +1,4 @@
-# PaisaTrack 🇵🇰
+# PaisaTrack 
 
 A production-quality, offline-first personal finance application tailored for Pakistan. Tracks net worth, bank accounts (HBL, Meezan, UBL, Allied), mobile wallets (Easypaisa, JazzCash, SadaPay, NayaPay), and cash with atomic double-entry integrity, financial analytics, budgets, savings goals, and biometric security.
 
